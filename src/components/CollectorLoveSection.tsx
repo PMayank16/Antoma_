@@ -87,14 +87,17 @@ function InteractiveStarPicker({
   );
 }
 
-export function CollectorLoveSection({ products }: { products: Product[] }) {
+export function CollectorLoveSection({ products: initialProducts }: { products: Product[] }) {
   const {
+    products: liveProducts,
     reviews,
     helpfulIds,
     addReview,
     toggleHelpful,
     setQuickViewProduct,
   } = useStore();
+
+  const products = liveProducts.length > 0 ? liveProducts : initialProducts;
 
   const [selectedCategory, setSelectedCategory] =
     useState<ProductCategory>("All");

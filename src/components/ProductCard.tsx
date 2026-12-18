@@ -120,11 +120,12 @@ export function ProductCard({ product }: { product: Product }) {
 
           <button
             type="button"
+            disabled={!product.inStock}
             onClick={() => addToCart(product)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-medium text-cream transition hover:bg-taupe"
+            className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-medium text-cream transition hover:bg-taupe disabled:cursor-not-allowed disabled:bg-muted/50"
           >
             <ShoppingBag className="h-3.5 w-3.5" />
-            <span>Add to Bag</span>
+            <span>{product.inStock ? "Add to Bag" : "Sold Out"}</span>
           </button>
         </div>
       </div>

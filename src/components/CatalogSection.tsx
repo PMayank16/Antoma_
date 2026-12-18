@@ -15,16 +15,19 @@ const CATEGORIES: ProductCategory[] = [
   "Bracelets",
 ];
 
-export function CatalogSection({ products }: { products: Product[] }) {
+export function CatalogSection({ products: initialProducts }: { products: Product[] }) {
   const [selectedCategory, setSelectedCategory] =
     useState<ProductCategory>("All");
   const {
+    products: liveProducts,
     searchQuery,
     setSearchQuery,
     showWishlistOnly,
     setShowWishlistOnly,
     wishlist,
   } = useStore();
+
+  const products = liveProducts.length > 0 ? liveProducts : initialProducts;
 
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();

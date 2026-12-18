@@ -32,6 +32,8 @@ export function ProductModal() {
     addReview,
     toggleHelpful,
     helpfulIds,
+    siteSettings,
+    recordBookingOrder,
   } = useStore();
 
   const [showWriteForm, setShowWriteForm] = useState(false);
@@ -447,10 +449,35 @@ export function ProductModal() {
               href={buildWhatsAppBookingUrl(
                 `Hello Atoma! I would like to book *${quickViewProduct.name}* (${formatINR(
                   quickViewProduct.price
-                )}). Please share booking details. (Code: ${BRAND_CONFIG.promo.code} for 10% OFF)`
+                )}). Please share booking details. (Code: ${siteSettings.promoCode} for ${siteSettings.promoDiscountPercent}% OFF)`,
+                siteSettings.whatsappNumber
               )}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => {
+                void recordBookingOrder({
+                  orderRef: `ATM-${Date.now().toString(36).toUpperCase().slice(-5)}`,
+                  items: [
+                    {
+                      productId: quickViewProduct.id,
+                      name: quickViewProduct.name,
+                      price: quickViewProduct.price,
+                      quantity: 1,
+                      image: quickViewProduct.image,
+                    },
+                  ],
+                  subtotal: quickViewProduct.price,
+                  promoCode: null,
+                  discountPercent: 0,
+                  discountAmount: 0,
+                  finalTotal: quickViewProduct.price,
+                  customerName: "Direct Piece Inquiry",
+                  customerPhone: "",
+                  customerCity: "",
+                  giftNote: "",
+                  status: "Pending WhatsApp",
+                });
+              }}
               className="inline-flex items-center justify-center gap-1.5 rounded-full bg-emerald-700 px-4 py-3 text-xs font-semibold text-white transition hover:bg-emerald-800"
             >
               <MessageCircle className="h-4 w-4" />

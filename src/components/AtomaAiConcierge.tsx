@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { usePathname } from "next/navigation";
 import {
   Bot,
   MessageCircle,
@@ -52,6 +53,7 @@ function renderFormattedLine(line: string) {
 }
 
 export function AtomaAiConcierge() {
+  const pathname = usePathname();
   const {
     cart,
     subtotal,
@@ -164,6 +166,8 @@ export function AtomaAiConcierge() {
       window.open(liveWhatsAppUrl, "_blank", "noopener,noreferrer");
     }
   };
+
+  if (pathname?.startsWith("/dashboard")) return null;
 
   return (
     <>

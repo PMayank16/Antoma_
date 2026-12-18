@@ -1,6 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import { Gem, Heart, Infinity as InfinityIcon } from "lucide-react";
 import { BRAND_CONFIG, type BrandMeaningItem } from "@/config/brand";
+import { useStore } from "@/context/StoreContext";
 import { SparkleIcon } from "./AtomaLogo";
 
 function MeaningSymbol({ symbol }: { symbol: BrandMeaningItem["symbol"] }) {
@@ -17,6 +20,8 @@ function MeaningSymbol({ symbol }: { symbol: BrandMeaningItem["symbol"] }) {
 }
 
 export function BrandStorySection() {
+  const { siteSettings } = useStore();
+
   return (
     <section
       id="brand-story"
@@ -24,7 +29,6 @@ export function BrandStorySection() {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-          {/* Left Editorial Lookbook Image */}
           <div className="lg:col-span-5">
             <div className="relative rounded-[2rem] border border-gold/40 bg-cream p-3 card-silk-shadow">
               <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.5rem]">
@@ -38,25 +42,23 @@ export function BrandStorySection() {
               </div>
               <div className="mt-3 flex items-center justify-between px-3 pb-1">
                 <span className="font-serif text-lg italic text-ink">
-                  {BRAND_CONFIG.signature}
+                  {siteSettings.signature}
                 </span>
                 <Heart className="h-4 w-4 text-gold-dark" />
               </div>
             </div>
           </div>
 
-          {/* Right Brand Card ("What is Atoma?" + "Brand Meaning") */}
           <div className="lg:col-span-7">
             <div className="rounded-[2rem] border border-hairline bg-cream p-7 sm:p-10 card-silk-shadow">
               <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-0 md:divide-x md:divide-hairline">
-                {/* Column 1: What is Atoma? */}
                 <div className="md:pr-8">
                   <span className="inline-block rounded-full bg-blush px-5 py-1.5 font-serif text-xl font-semibold text-ink border border-blush-border/60">
-                    {BRAND_CONFIG.aboutBadge}
+                    {siteSettings.aboutBadge}
                   </span>
 
                   <p className="mt-5 text-[15px] leading-relaxed text-taupe">
-                    {BRAND_CONFIG.aboutCopy}
+                    {siteSettings.aboutCopy}
                   </p>
 
                   <div className="mt-6 rounded-2xl border border-hairline bg-ivory p-4">
@@ -71,7 +73,6 @@ export function BrandStorySection() {
                   </div>
                 </div>
 
-                {/* Column 2: Brand Meaning */}
                 <div id="brand-meaning" className="md:pl-8">
                   <span className="inline-block rounded-full bg-blush px-5 py-1.5 font-serif text-xl font-semibold text-ink border border-blush-border/60">
                     {BRAND_CONFIG.meaningBadge}
@@ -100,7 +101,7 @@ export function BrandStorySection() {
                   </ul>
 
                   <p className="mt-6 flex items-center gap-1.5 font-serif text-lg italic text-taupe">
-                    <span>{BRAND_CONFIG.signature}</span>
+                    <span>{siteSettings.signature}</span>
                     <Heart className="h-3.5 w-3.5 text-taupe" />
                   </p>
                 </div>

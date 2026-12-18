@@ -3,36 +3,43 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import { Check, ShoppingBag, Sparkles } from "lucide-react";
-import { BRAND_CONFIG } from "@/config/brand";
 import { useStore } from "@/context/StoreContext";
 import { formatINR } from "@/lib/currency";
 import type { Product } from "@/types/jewelry";
 import { SparkleIcon } from "./AtomaLogo";
 
 export function PublicAttractionsSection({
-  products,
+  products: initialProducts,
 }: {
   products: Product[];
 }) {
+  const {
+    products: liveProducts,
+    occasionLooks,
+    siteSettings,
+    addToCart,
+    setQuickViewProduct,
+  } = useStore();
+
+  const products = liveProducts.length > 0 ? liveProducts : initialProducts;
+
   const [activeLookId, setActiveLookId] = useState<string>(
-    BRAND_CONFIG.occasionLooks[0].id
+    occasionLooks[0]?.id ?? ""
   );
-  const { addToCart, setQuickViewProduct } = useStore();
 
   const activeLook = useMemo(
     () =>
-      BRAND_CONFIG.occasionLooks.find((look) => look.id === activeLookId) ??
-      BRAND_CONFIG.occasionLooks[0],
-    [activeLookId]
+      occasionLooks.find((look) => look.id === activeLookId) ??
+      occasionLooks[0],
+    [occasionLooks, activeLookId]
   );
 
-  const pairedProducts = useMemo(
-    () =>
-      activeLook.featuredProductIds
-        .map((id) => products.find((p) => p.id === id))
-        .filter((p): p is Product => Boolean(p)),
-    [activeLook, products]
-  );
+  const pairedProducts = useMemo(() => {
+    if (!activeLook) return [];
+    return activeLook.featuredProductIds
+      .map((id) => products.find((p) => p.id === id))
+      .filter((p): p is Product => Boolean(p));
+  }, [activeLook, products]);
 
   const bundleTotal = useMemo(
     () => pairedProducts.reduce((sum, p) => sum + p.price, 0),
@@ -43,13 +50,14 @@ export function PublicAttractionsSection({
     pairedProducts.forEach((product) => addToCart(product, 1));
   };
 
+  if (!activeLook) return null;
+
   return (
     <section
       id="style-attractions"
       className="border-b border-hairline bg-silk-drape py-16 sm:py-22"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Heading */}
         <div className="flex flex-col items-center text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-blush-border bg-blush px-4 py-1 text-xs font-semibold tracking-wider text-ink uppercase">
             <Sparkles className="h-3.5 w-3.5 text-gold-dark" />
@@ -61,16 +69,15 @@ export function PublicAttractionsSection({
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-taupe sm:text-base">
             Select an occasion below to preview{" "}
             <strong className="font-semibold text-ink">
-              {BRAND_CONFIG.founder.name}&apos;s
+              {siteSettings.founderName}&apos;s
             </strong>{" "}
             recommended pairings and add the complete look to your bag in one
             tap.
           </p>
         </div>
 
-        {/* Occasion Selector Pills */}
         <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
-          {BRAND_CONFIG.occasionLooks.map((look) => {
+          {occasionLooks.map((look) => {
             const active = look.id === activeLook.id;
             return (
               <button
@@ -89,9 +96,7 @@ export function PublicAttractionsSection({
           })}
         </div>
 
-        {/* Interactive Showcase Card */}
         <div className="mt-10 grid grid-cols-1 overflow-hidden rounded-[2rem] border border-gold/40 bg-cream lg:grid-cols-12 card-silk-shadow">
-          {/* Lookbook Image */}
           <div className="relative min-h-[320px] bg-silk lg:col-span-5 lg:min-h-[480px]">
             <Image
               src={activeLook.image}
@@ -113,7 +118,6 @@ export function PublicAttractionsSection({
             </div>
           </div>
 
-          {/* Pairing Details & One-Click Add */}
           <div className="flex flex-col justify-between p-6 sm:p-10 lg:col-span-7">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -122,18 +126,16 @@ export function PublicAttractionsSection({
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs font-medium text-muted">
                   <SparkleIcon className="h-3.5 w-3.5 text-gold-dark" />
-                  <span>Styled by {BRAND_CONFIG.founder.name}</span>
+                  <span>Styled by {siteSettings.founderName}</span>
                 </span>
               </div>
 
-              {/* Founder Stylist Quote Box */}
               <div className="mt-4 rounded-2xl border border-blush-border/70 bg-blush/40 p-4">
                 <p className="text-sm leading-relaxed text-ink">
                   {activeLook.stylistNote}
                 </p>
               </div>
 
-              {/* Paired Pieces List */}
               <div className="mt-6">
                 <p className="text-xs font-semibold tracking-[0.18em] text-muted uppercase">
                   Included in this Look ({pairedProducts.length}{" "}
@@ -177,7 +179,6 @@ export function PublicAttractionsSection({
               </div>
             </div>
 
-            {/* Bottom CTA */}
             <div className="mt-7 flex flex-col gap-4 border-t border-hairline pt-6 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-xs text-muted">Complete Look Total</p>

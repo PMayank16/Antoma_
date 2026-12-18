@@ -4,16 +4,42 @@ import React, {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   useSyncExternalStore,
 } from "react";
 import { BRAND_CONFIG } from "@/config/brand";
-import type { CartItem, CollectorReview, Product } from "@/types/jewelry";
+import { INITIAL_PRODUCTS } from "@/data/products";
+import { initFirebaseAnalytics } from "@/lib/firebase/client";
+import {
+  addReviewToFirestore,
+  addSubscriberToFirestore,
+  createBookingOrderInFirestore,
+  DEFAULT_SITE_SETTINGS,
+  incrementReviewHelpfulInFirestore,
+  subscribeOccasionLooks,
+  subscribeProducts,
+  subscribeReviews,
+  subscribeSiteSettings,
+} from "@/lib/firebase/service";
+import type {
+  BookingOrder,
+  CartItem,
+  CollectorReview,
+  OccasionLookItem,
+  Product,
+  SiteSettings,
+} from "@/types/jewelry";
 
 export type QuickViewTab = "details" | "reviews";
 
 interface StoreContextValue {
+  products: Product[];
+  siteSettings: SiteSettings;
+  occasionLooks: OccasionLookItem[];
+  firebaseConnected: boolean;
+  firebaseError: string | null;
   cart: CartItem[];
   wishlist: string[];
   reviews: CollectorReview[];
@@ -42,8 +68,14 @@ interface StoreContextValue {
   isWishlisted: (productId: string) => boolean;
   applyPromoCode: (code: string) => { ok: boolean; message: string };
   removePromoCode: () => void;
-  addReview: (review: Omit<CollectorReview, "id" | "helpfulCount" | "dateLabel">) => void;
-  toggleHelpful: (reviewId: string) => void;
+  addReview: (
+    review: Omit<CollectorReview, "id" | "helpfulCount" | "dateLabel">
+  ) => Promise<void>;
+  toggleHelpful: (reviewId: string) => Promise<void>;
+  recordBookingOrder: (
+    order: Omit<BookingOrder, "id" | "createdAt">
+  ) => Promise<string | null>;
+  subscribeVipEmail: (email: string) => Promise<void>;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -190,9 +222,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     () => null
   );
 
+  // Live Firestore-backed state with clean initial defaults before first snapshot
+  const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
+  const [siteSettings, setSiteSettings] = useState<SiteSettings>(
+    DEFAULT_SITE_SETTINGS
+  );
+  const [occasionLooks, setOccasionLooks] = useState<OccasionLookItem[]>([
+    ...BRAND_CONFIG.occasionLooks,
+  ]);
   const [reviews, setReviews] = useState<CollectorReview[]>(
     BRAND_CONFIG.collectorReviews
   );
+  const [firebaseConnected, setFirebaseConnected] = useState(false);
+  const [firebaseError, setFirebaseError] = useState<string | null>(null);
+
   const [helpfulIds, setHelpfulIds] = useState<string[]>([]);
   const [isBagOpen, setBagOpen] = useState(false);
   const [quickViewProduct, setQuickViewProductState] =
@@ -200,6 +243,49 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [quickViewTab, setQuickViewTab] = useState<QuickViewTab>("details");
   const [searchQuery, setSearchQuery] = useState("");
   const [showWishlistOnly, setShowWishlistOnly] = useState(false);
+
+  // Real-time Firestore listeners + Analytics init
+  useEffect(() => {
+    void initFirebaseAnalytics();
+
+    const handleSyncError = (err: Error) => {
+      setFirebaseError(err.message);
+    };
+
+    const unsubProducts = subscribeProducts((liveProducts) => {
+      setFirebaseConnected(true);
+      setFirebaseError(null);
+      if (liveProducts.length > 0) {
+        setProducts(liveProducts);
+      }
+    }, handleSyncError);
+
+    const unsubSettings = subscribeSiteSettings((liveSettings) => {
+      setFirebaseConnected(true);
+      if (liveSettings) {
+        setSiteSettings(liveSettings);
+      }
+    }, handleSyncError);
+
+    const unsubLooks = subscribeOccasionLooks((liveLooks) => {
+      if (liveLooks.length > 0) {
+        setOccasionLooks(liveLooks);
+      }
+    }, handleSyncError);
+
+    const unsubReviews = subscribeReviews((liveReviews) => {
+      if (liveReviews.length > 0) {
+        setReviews(liveReviews);
+      }
+    }, handleSyncError);
+
+    return () => {
+      unsubProducts();
+      unsubSettings();
+      unsubLooks();
+      unsubReviews();
+    };
+  }, []);
 
   const setQuickViewProduct = useCallback(
     (product: Product | null, tab: QuickViewTab = "details") => {
@@ -258,47 +344,57 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [wishlist]
   );
 
-  const applyPromoCode = useCallback((rawCode: string) => {
-    const normalized = rawCode.trim().toUpperCase();
-    if (!normalized) {
-      return { ok: false, message: "Please enter a promo code." };
-    }
-    if (normalized === BRAND_CONFIG.promo.code) {
-      writePromoStorage(BRAND_CONFIG.promo.code);
+  const applyPromoCode = useCallback(
+    (rawCode: string) => {
+      const normalized = rawCode.trim().toUpperCase();
+      const activeCode = siteSettings.promoCode.trim().toUpperCase();
+      if (!normalized) {
+        return { ok: false, message: "Please enter a promo code." };
+      }
+      if (normalized === activeCode) {
+        writePromoStorage(activeCode);
+        return {
+          ok: true,
+          message: `${activeCode} applied! You get ${siteSettings.promoDiscountPercent}% OFF.`,
+        };
+      }
       return {
-        ok: true,
-        message: `${BRAND_CONFIG.promo.code} applied! You get ${BRAND_CONFIG.promo.discountPercent}% OFF.`,
+        ok: false,
+        message: `Invalid code. Try ${activeCode} for ${siteSettings.promoDiscountPercent}% OFF.`,
       };
-    }
-    return {
-      ok: false,
-      message: `Invalid code. Try ${BRAND_CONFIG.promo.code} for ${BRAND_CONFIG.promo.discountPercent}% OFF.`,
-    };
-  }, []);
+    },
+    [siteSettings.promoCode, siteSettings.promoDiscountPercent]
+  );
 
   const removePromoCode = useCallback(() => {
     writePromoStorage(null);
   }, []);
 
   const addReview = useCallback(
-    (
+    async (
       newReview: Omit<CollectorReview, "id" | "helpfulCount" | "dateLabel">
     ) => {
-      setReviews((prev) => [
-        {
-          ...newReview,
-          id: `rev-user-${prev.length + 1}`,
-          helpfulCount: 1,
-          dateLabel: "Just now",
-        },
-        ...prev,
-      ]);
+      try {
+        await addReviewToFirestore(newReview);
+      } catch {
+        // Fallback local append if Firestore write rules are not yet open
+        setReviews((prev) => [
+          {
+            ...newReview,
+            id: `rev-local-${Date.now()}`,
+            helpfulCount: 1,
+            dateLabel: "Just now",
+            createdAt: Date.now(),
+          },
+          ...prev,
+        ]);
+      }
     },
     []
   );
 
   const toggleHelpful = useCallback(
-    (reviewId: string) => {
+    async (reviewId: string) => {
       const alreadyVoted = helpfulIds.includes(reviewId);
       setHelpfulIds((prev) =>
         alreadyVoted
@@ -315,9 +411,36 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             : rev
         )
       );
+      try {
+        await incrementReviewHelpfulInFirestore(
+          reviewId,
+          alreadyVoted ? -1 : 1
+        );
+      } catch {
+        // Ignore if review only exists locally before seeding
+      }
     },
     [helpfulIds]
   );
+
+  const recordBookingOrder = useCallback(
+    async (order: Omit<BookingOrder, "id" | "createdAt">) => {
+      try {
+        return await createBookingOrderInFirestore(order);
+      } catch {
+        return null;
+      }
+    },
+    []
+  );
+
+  const subscribeVipEmail = useCallback(async (email: string) => {
+    try {
+      await addSubscriberToFirestore(email);
+    } catch {
+      // Allow UI confirmation gracefully even if Firestore rules restrict public writes
+    }
+  }, []);
 
   const totalItems = useMemo(
     () => cart.reduce((sum, item) => sum + item.quantity, 0),
@@ -331,8 +454,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const discountPercent =
-    promoCode === BRAND_CONFIG.promo.code
-      ? BRAND_CONFIG.promo.discountPercent
+    promoCode === siteSettings.promoCode.trim().toUpperCase()
+      ? siteSettings.promoDiscountPercent
       : 0;
 
   const discountAmount = useMemo(
@@ -344,6 +467,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<StoreContextValue>(
     () => ({
+      products,
+      siteSettings,
+      occasionLooks,
+      firebaseConnected,
+      firebaseError,
       cart,
       wishlist,
       reviews,
@@ -374,8 +502,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       removePromoCode,
       addReview,
       toggleHelpful,
+      recordBookingOrder,
+      subscribeVipEmail,
     }),
     [
+      products,
+      siteSettings,
+      occasionLooks,
+      firebaseConnected,
+      firebaseError,
       cart,
       wishlist,
       reviews,
@@ -402,6 +537,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       removePromoCode,
       addReview,
       toggleHelpful,
+      recordBookingOrder,
+      subscribeVipEmail,
     ]
   );
 

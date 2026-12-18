@@ -14,16 +14,14 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { BRAND_CONFIG } from "@/config/brand";
 import { useStore } from "@/context/StoreContext";
 import { formatINR } from "@/lib/currency";
 import { buildWhatsAppBookingUrl } from "@/lib/whatsapp";
 
-const FREE_SHIPPING_THRESHOLD = 999;
-
 export function CartDrawer() {
   const {
     cart,
+    siteSettings,
     isBagOpen,
     setBagOpen,
     subtotal,
@@ -36,16 +34,21 @@ export function CartDrawer() {
     updateQuantity,
     removeFromCart,
     clearCart,
+    recordBookingOrder,
   } = useStore();
 
   const [giftNote, setGiftNote] = useState("");
   const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
   const [customerCity, setCustomerCity] = useState("");
   const [promoInput, setPromoInput] = useState("");
   const [promoFeedback, setPromoFeedback] = useState<{
     ok: boolean;
     message: string;
   } | null>(null);
+  const [lastOrderRef, setLastOrderRef] = useState<string | null>(null);
+
+  const freeShippingThreshold = siteSettings.freeShippingThreshold || 999;
 
   const whatsappBookingUrl = useMemo(() => {
     const itemLines = cart
@@ -58,7 +61,7 @@ export function CartDrawer() {
       .join("\n");
 
     const lines = [
-      `✨ *New Booking Request — ${BRAND_CONFIG.name}${BRAND_CONFIG.trademark}*`,
+      `✨ *New Booking Request — ${siteSettings.brandName}${siteSettings.trademark}*`,
       "",
       "*Selected Jewellery:*",
       itemLines,
@@ -68,24 +71,30 @@ export function CartDrawer() {
         ? `Promo Applied (${promoCode} • ${discountPercent}% OFF): -${formatINR(
             discountAmount
           )}`
-        : `Promo Code Tip: ${BRAND_CONFIG.promo.code} available for 10% OFF`,
+        : `Promo Code Tip: ${siteSettings.promoCode} available for ${siteSettings.promoDiscountPercent}% OFF`,
       `*Final Payable Total: ${formatINR(finalTotal)}*`,
       customerName.trim() ? `Name: ${customerName.trim()}` : "",
+      customerPhone.trim() ? `Phone: ${customerPhone.trim()}` : "",
       customerCity.trim() ? `Delivery City: ${customerCity.trim()}` : "",
       giftNote.trim() ? `Gift Note: "${giftNote.trim()}"` : "",
       "",
       "Please confirm availability and payment details for my booking!",
     ].filter(Boolean);
 
-    return buildWhatsAppBookingUrl(lines.join("\n"));
+    return buildWhatsAppBookingUrl(
+      lines.join("\n"),
+      siteSettings.whatsappNumber
+    );
   }, [
     cart,
+    siteSettings,
     subtotal,
     promoCode,
     discountPercent,
     discountAmount,
     finalTotal,
     customerName,
+    customerPhone,
     customerCity,
     giftNote,
   ]);
@@ -94,11 +103,11 @@ export function CartDrawer() {
 
   const remainingForFreeShipping = Math.max(
     0,
-    FREE_SHIPPING_THRESHOLD - finalTotal
+    freeShippingThreshold - finalTotal
   );
   const progressPercent = Math.min(
     100,
-    Math.round((finalTotal / FREE_SHIPPING_THRESHOLD) * 100)
+    Math.round((finalTotal / freeShippingThreshold) * 100)
   );
 
   const handlePromoSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -108,6 +117,31 @@ export function CartDrawer() {
     if (res.ok) {
       setPromoInput("");
     }
+  };
+
+  const handleWhatsAppBooking = () => {
+    const orderRef = `ATM-${Date.now().toString(36).toUpperCase().slice(-5)}`;
+    setLastOrderRef(orderRef);
+    void recordBookingOrder({
+      orderRef,
+      items: cart.map(({ product, quantity }) => ({
+        productId: product.id,
+        name: product.name,
+        price: product.price,
+        quantity,
+        image: product.image,
+      })),
+      subtotal,
+      promoCode,
+      discountPercent,
+      discountAmount,
+      finalTotal,
+      customerName: customerName.trim() || "Guest Collector",
+      customerPhone: customerPhone.trim(),
+      customerCity: customerCity.trim(),
+      giftNote: giftNote.trim(),
+      status: "Pending WhatsApp",
+    });
   };
 
   return (
@@ -122,12 +156,11 @@ export function CartDrawer() {
         className="flex h-full w-full max-w-md flex-col border-l border-hairline bg-cream shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
         <div className="flex items-center justify-between border-b border-hairline px-6 py-5">
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="h-5 w-5 text-gold-dark" />
             <h2 className="font-serif text-2xl font-semibold text-ink">
-              Your Atoma Bag
+              Your {siteSettings.brandName} Bag
             </h2>
           </div>
           <button
@@ -140,7 +173,6 @@ export function CartDrawer() {
           </button>
         </div>
 
-        {/* Free Shipping Progress */}
         <div className="border-b border-hairline bg-ivory/80 px-6 py-3">
           <p className="text-xs font-medium text-taupe">
             {remainingForFreeShipping === 0
@@ -155,7 +187,6 @@ export function CartDrawer() {
           </div>
         </div>
 
-        {/* Items */}
         <div className="flex-1 overflow-y-auto px-6 py-5">
           {cart.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
@@ -167,9 +198,9 @@ export function CartDrawer() {
               </p>
               <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-muted">
                 Add any piece to your bag and book directly via WhatsApp (
-                {BRAND_CONFIG.whatsapp.raw}) with promo code{" "}
-                <strong className="text-ink">{BRAND_CONFIG.promo.code}</strong>{" "}
-                for 10% off.
+                {siteSettings.whatsappRaw}) with promo code{" "}
+                <strong className="text-ink">{siteSettings.promoCode}</strong>{" "}
+                for {siteSettings.promoDiscountPercent}% off.
               </p>
               <button
                 type="button"
@@ -181,18 +212,24 @@ export function CartDrawer() {
             </div>
           ) : (
             <div className="space-y-4">
-              {/* Instant WhatsApp Booking Highlight Banner */}
               <div className="rounded-2xl border border-emerald-700/25 bg-emerald-50/80 px-4 py-3 text-xs text-emerald-950">
                 <p className="flex items-center gap-1.5 font-semibold">
                   <MessageCircle className="h-4 w-4 text-emerald-700" />
                   <span>Direct WhatsApp Booking Ready</span>
                 </p>
                 <p className="mt-0.5 text-[11px] text-emerald-900/85">
-                  Tap <strong>Book on WhatsApp</strong> below to send your
-                  selected pieces directly to{" "}
-                  <strong>{BRAND_CONFIG.whatsapp.display}</strong>.
+                  Tap <strong>Book on WhatsApp</strong> below to save your
+                  booking &amp; message{" "}
+                  <strong>{siteSettings.whatsappDisplay}</strong>.
                 </p>
               </div>
+
+              {lastOrderRef && (
+                <div className="rounded-2xl border border-gold/50 bg-blush/50 px-4 py-2.5 text-xs text-ink">
+                  Booking Reference <strong>{lastOrderRef}</strong> recorded!
+                  Complete your message in WhatsApp.
+                </div>
+              )}
 
               {cart.map(({ product, quantity }) => (
                 <div
@@ -262,7 +299,6 @@ export function CartDrawer() {
                 </div>
               ))}
 
-              {/* Promo Code Box */}
               <div className="rounded-2xl border border-gold/40 bg-ivory p-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-1.5 text-xs font-semibold text-ink">
@@ -273,12 +309,13 @@ export function CartDrawer() {
                     <button
                       type="button"
                       onClick={() => {
-                        const res = applyPromoCode(BRAND_CONFIG.promo.code);
+                        const res = applyPromoCode(siteSettings.promoCode);
                         setPromoFeedback(res);
                       }}
                       className="rounded-full bg-blush px-2.5 py-0.5 text-[10px] font-semibold text-ink border border-blush-border hover:bg-blush-hover"
                     >
-                      Tap to Apply {BRAND_CONFIG.promo.code} (10% OFF)
+                      Tap to Apply {siteSettings.promoCode} (
+                      {siteSettings.promoDiscountPercent}% OFF)
                     </button>
                   )}
                 </div>
@@ -306,7 +343,7 @@ export function CartDrawer() {
                       type="text"
                       value={promoInput}
                       onChange={(e) => setPromoInput(e.target.value)}
-                      placeholder={`Enter ${BRAND_CONFIG.promo.code}`}
+                      placeholder={`Enter ${siteSettings.promoCode}`}
                       aria-label="Promo code"
                       className="flex-1 rounded-xl border border-hairline bg-cream px-3 py-2 text-xs uppercase text-ink placeholder:normal-case placeholder:text-muted focus:border-gold focus:outline-none"
                     />
@@ -330,25 +367,32 @@ export function CartDrawer() {
                 )}
               </div>
 
-              {/* Optional Quick Booking Info */}
-              <div className="grid grid-cols-2 gap-2.5 rounded-2xl border border-hairline bg-ivory p-3.5">
-                <input
-                  type="text"
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="Your Name (optional)"
-                  className="rounded-xl border border-hairline bg-cream px-3 py-2 text-xs text-ink placeholder:text-muted focus:border-gold focus:outline-none"
-                />
+              <div className="space-y-2 rounded-2xl border border-hairline bg-ivory p-3.5">
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    placeholder="Your Name"
+                    className="rounded-xl border border-hairline bg-cream px-3 py-2 text-xs text-ink placeholder:text-muted focus:border-gold focus:outline-none"
+                  />
+                  <input
+                    type="tel"
+                    value={customerPhone}
+                    onChange={(e) => setCustomerPhone(e.target.value)}
+                    placeholder="Phone / WhatsApp"
+                    className="rounded-xl border border-hairline bg-cream px-3 py-2 text-xs text-ink placeholder:text-muted focus:border-gold focus:outline-none"
+                  />
+                </div>
                 <input
                   type="text"
                   value={customerCity}
                   onChange={(e) => setCustomerCity(e.target.value)}
-                  placeholder="Delivery City (optional)"
-                  className="rounded-xl border border-hairline bg-cream px-3 py-2 text-xs text-ink placeholder:text-muted focus:border-gold focus:outline-none"
+                  placeholder="Delivery City & Pincode"
+                  className="w-full rounded-xl border border-hairline bg-cream px-3 py-2 text-xs text-ink placeholder:text-muted focus:border-gold focus:outline-none"
                 />
               </div>
 
-              {/* Complimentary Gift Note */}
               <div className="rounded-2xl border border-blush-border/70 bg-blush/35 p-4">
                 <label
                   htmlFor="gift-note"
@@ -370,7 +414,6 @@ export function CartDrawer() {
           )}
         </div>
 
-        {/* Footer */}
         {cart.length > 0 && (
           <div className="border-t border-hairline bg-ivory px-6 py-5">
             <div className="space-y-1.5 text-xs">
@@ -397,7 +440,8 @@ export function CartDrawer() {
               </span>
             </div>
             <p className="mt-1 text-[11px] text-muted">
-              UPI, Card &amp; COD confirmed via WhatsApp ({BRAND_CONFIG.whatsapp.raw}) • Dispatched in 24–48 hrs.
+              UPI, Card &amp; COD confirmed via WhatsApp (
+              {siteSettings.whatsappRaw}) • Dispatched in 24–48 hrs.
             </p>
 
             <div className="mt-4 flex flex-col gap-2">
@@ -405,11 +449,12 @@ export function CartDrawer() {
                 href={whatsappBookingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={handleWhatsAppBooking}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-700 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800"
               >
                 <MessageCircle className="h-4 w-4" />
                 <span>
-                  Book on WhatsApp ({BRAND_CONFIG.whatsapp.raw})
+                  Book on WhatsApp ({siteSettings.whatsappRaw})
                 </span>
               </a>
 

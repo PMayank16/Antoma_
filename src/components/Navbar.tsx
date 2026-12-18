@@ -40,8 +40,10 @@ const QUICK_SEARCH_CHIPS = [
   "Gift",
 ];
 
-export function Navbar({ products = INITIAL_PRODUCTS }: { products?: Product[] }) {
+export function Navbar({ products: initialProducts = INITIAL_PRODUCTS }: { products?: Product[] }) {
   const {
+    products: liveProducts,
+    siteSettings,
     totalItems,
     wishlist,
     promoCode,
@@ -55,12 +57,15 @@ export function Navbar({ products = INITIAL_PRODUCTS }: { products?: Product[] }
     setShowWishlistOnly,
   } = useStore();
 
+  const products = liveProducts.length > 0 ? liveProducts : initialProducts;
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [copiedJustNow, setCopiedJustNow] = useState(false);
 
-  const isPromoApplied = promoCode === BRAND_CONFIG.promo.code;
+  const isPromoApplied =
+    promoCode === siteSettings.promoCode.trim().toUpperCase();
 
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -76,10 +81,10 @@ export function Navbar({ products = INITIAL_PRODUCTS }: { products?: Product[] }
   }, [products, searchQuery]);
 
   const handlePromoClick = async () => {
-    applyPromoCode(BRAND_CONFIG.promo.code);
+    applyPromoCode(siteSettings.promoCode);
     setCopiedJustNow(true);
     try {
-      await navigator.clipboard.writeText(BRAND_CONFIG.promo.code);
+      await navigator.clipboard.writeText(siteSettings.promoCode);
     } catch {
       // Clipboard may be restricted; promo is still applied to bag
     }
@@ -98,7 +103,7 @@ export function Navbar({ products = INITIAL_PRODUCTS }: { products?: Product[] }
     <>
     <header className="sticky top-0 z-40 w-full">
       {/* Top Interactive Promo Notification Bar */}
-      {!bannerDismissed && (
+      {siteSettings.showTopBanner && !bannerDismissed && (
         <div className="relative border-b border-gold/35 bg-ink text-cream px-4 py-2.5">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-2.5 pr-7 text-center text-[11px] sm:text-xs">
             <span className="inline-flex items-center gap-1.5 font-medium tracking-wide text-gold-light uppercase">
@@ -108,10 +113,14 @@ export function Navbar({ products = INITIAL_PRODUCTS }: { products?: Product[] }
             <span className="text-cream/90">
               Use promo code{" "}
               <strong className="font-semibold text-gold-light">
-                {BRAND_CONFIG.promo.code}
+                {siteSettings.promoCode}
               </strong>{" "}
-              to get <strong className="text-cream">10% OFF</strong> + extra
-              savings on curated sets • Free shipping over ₹999
+              to get{" "}
+              <strong className="text-cream">
+                {siteSettings.promoDiscountPercent}% OFF
+              </strong>{" "}
+              + extra savings on curated sets • Free shipping over ₹
+              {siteSettings.freeShippingThreshold}
             </span>
 
             <button
@@ -119,12 +128,14 @@ export function Navbar({ products = INITIAL_PRODUCTS }: { products?: Product[] }
               onClick={handlePromoClick}
               className="inline-flex items-center gap-1.5 rounded-full border border-gold/60 bg-blush px-3 py-0.5 text-[11px] font-bold tracking-wider text-ink transition hover:bg-blush-hover"
             >
-              <span>{BRAND_CONFIG.promo.code}</span>
+              <span>{siteSettings.promoCode}</span>
               {copiedJustNow || isPromoApplied ? (
                 <>
                   <Check className="h-3 w-3 text-gold-dark" />
                   <span>
-                    {copiedJustNow ? "Copied & 10% Applied" : "10% Applied"}
+                    {copiedJustNow
+                      ? `Copied & ${siteSettings.promoDiscountPercent}% Applied`
+                      : `${siteSettings.promoDiscountPercent}% Applied`}
                   </span>
                 </>
               ) : (

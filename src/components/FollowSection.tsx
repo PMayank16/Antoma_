@@ -3,16 +3,19 @@
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, Heart, MessageCircle } from "lucide-react";
 import { BRAND_CONFIG } from "@/config/brand";
+import { useStore } from "@/context/StoreContext";
 import { buildWhatsAppBookingUrl } from "@/lib/whatsapp";
 import { SparkleIcon } from "./AtomaLogo";
 
 export function FollowSection() {
+  const { siteSettings, subscribeVipEmail } = useStore();
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!email.trim()) return;
+    await subscribeVipEmail(email);
     setSubmitted(true);
     setEmail("");
   };
@@ -35,7 +38,7 @@ export function FollowSection() {
 
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
             Get private early access to new anti-tarnish collections curated by{" "}
-            <strong className="text-ink">{BRAND_CONFIG.founder.name}</strong>,
+            <strong className="text-ink">{siteSettings.founderName}</strong>,
             restock alerts, and VIP festive codes on WhatsApp or email.
           </p>
 
@@ -73,7 +76,8 @@ export function FollowSection() {
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             <a
               href={buildWhatsAppBookingUrl(
-                `Hello Atoma! Please add me to VIP New Collection Updates on WhatsApp. (Code: ${BRAND_CONFIG.promo.code})`
+                `Hello Atoma! Please add me to VIP New Collection Updates on WhatsApp. (Code: ${siteSettings.promoCode})`,
+                siteSettings.whatsappNumber
               )}
               target="_blank"
               rel="noopener noreferrer"
@@ -81,7 +85,7 @@ export function FollowSection() {
             >
               <MessageCircle className="h-3.5 w-3.5" />
               <span>
-                Get VIP Drop Alerts on WhatsApp ({BRAND_CONFIG.whatsapp.raw})
+                Get VIP Drop Alerts on WhatsApp ({siteSettings.whatsappRaw})
               </span>
             </a>
           </div>
