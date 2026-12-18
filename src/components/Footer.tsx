@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { LayoutDashboard } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { buildWhatsAppBookingUrl } from "@/lib/whatsapp";
 import { AtomaWordmark, SparkleIcon } from "./AtomaLogo";
@@ -87,13 +85,9 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <Link
-                  href="/dashboard"
-                  className="inline-flex items-center gap-1.5 font-semibold text-gold-dark hover:underline"
-                >
-                  <LayoutDashboard className="h-3.5 w-3.5" />
-                  <span>Owner Dashboard</span>
-                </Link>
+                <a href="#pillars" className="hover:text-gold-dark">
+                  Anti-Tarnish Care
+                </a>
               </li>
             </ul>
           </div>

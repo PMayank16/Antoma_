@@ -167,7 +167,7 @@ export function AtomaAiConcierge() {
     }
   };
 
-  if (pathname?.startsWith("/dashboard")) return null;
+  if (pathname?.startsWith("/74x2el45xxuy3vbk-Admin")) return null;
 
   return (
     <>

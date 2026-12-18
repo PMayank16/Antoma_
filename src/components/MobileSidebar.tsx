@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
 import {
   Award,
   Check,
   ChevronRight,
   Gem,
   Heart,
-  LayoutDashboard,
   MessageCircle,
   ShoppingBag,
   Sparkles,
@@ -283,15 +281,6 @@ export function MobileSidebar({
             <MessageCircle className="h-4 w-4" />
             <span>WhatsApp Booking ({BRAND_CONFIG.whatsapp.raw})</span>
           </a>
-
-          <Link
-            href="/dashboard"
-            onClick={onClose}
-            className="flex w-full items-center justify-center gap-1.5 rounded-full border border-gold/40 bg-cream py-2 text-[11px] font-semibold text-ink hover:bg-blush/50"
-          >
-            <LayoutDashboard className="h-3.5 w-3.5 text-gold-dark" />
-            <span>Open Owner Dashboard</span>
-          </Link>
 
           <p className="text-center text-[10px] text-muted">
             Curated by <strong className="text-ink">{BRAND_CONFIG.founder.name}</strong> •
