@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+:root {
+  /* Core Atoma Brand Palette (extracted from brand card & silk aesthetic) */
+  --atoma-ivory: #FAF3EB;
+  --atoma-silk: #F4E7D9;
+  --atoma-cream: #FFFBF7;
+  --atoma-blush: #EEDAD5;
+  --atoma-blush-hover: #E5CBC4;
+  --atoma-blush-border: #DFC3BC;
+  --atoma-ink: #171412;
+  --atoma-taupe: #4E433C;
+  --atoma-muted: #7C6D63;
+  --atoma-gold: #C69740;
+  --atoma-gold-light: #E6C77A;
+  --atoma-gold-dark: #9E7328;
+  --atoma-hairline: #E7D8C8;
+}
+
+@theme inline {
+  --color-background: var(--atoma-ivory);
+  --color-foreground: var(--atoma-ink);
+  --color-ivory: var(--atoma-ivory);
+  --color-silk: var(--atoma-silk);
+  --color-cream: var(--atoma-cream);
+  --color-blush: var(--atoma-blush);
+  --color-blush-hover: var(--atoma-blush-hover);
+  --color-blush-border: var(--atoma-blush-border);
+  --color-ink: var(--atoma-ink);
+  --color-taupe: var(--atoma-taupe);
+  --color-muted: var(--atoma-muted);
+  --color-gold: var(--atoma-gold);
+  --color-gold-light: var(--atoma-gold-light);
+  --color-gold-dark: var(--atoma-gold-dark);
+  --color-hairline: var(--atoma-hairline);
+
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--atoma-ivory);
+  color: var(--atoma-ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Silk radial champagne backdrop */
+.bg-silk-drape {
+  background-color: #FAF3EB;
+  background-image:
+    radial-gradient(ellipse 75% 60% at 15% 15%, rgba(255, 251, 247, 0.92) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 55% at 85% 20%, rgba(238, 218, 213, 0.45) 0%, transparent 65%),
+    radial-gradient(ellipse 80% 70% at 50% 85%, rgba(244, 231, 217, 0.85) 0%, transparent 70%);
+}
+
+/* Brushed metallic champagne gold gradient */
+.bg-gold-metallic {
+  background: linear-gradient(
+    135deg,
+    #B08230 0%,
+    #D4AF5A 32%,
+    #F0D790 50%,
+    #C69740 72%,
+    #9E7328 100%
+  );
+}
+
+.text-gold-metallic {
+  background: linear-gradient(135deg, #9E7328 0%, #D4AF5A 50%, #9E7328 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gold-ring-shadow {
+  box-shadow:
+    0 20px 50px -15px rgba(158, 115, 40, 0.22),
+    0 8px 24px -8px rgba(23, 20, 18, 0.08);
+}
+
+.card-silk-shadow {
+  box-shadow:
+    0 10px 30px -10px rgba(78, 67, 60, 0.08),
+    0 1px 3px rgba(198, 151, 64, 0.12);
+}
+
+@keyframes atoma-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-atoma-marquee {
+  display: flex;
+  width: max-content;
+  animation: atoma-marquee 34s linear infinite;
+}
+
+.animate-atoma-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-atoma-marquee {
+    animation: none;
+  }
+}
+
+@keyframes slide-in-left {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+.animate-slide-in-left {
+  animation: slide-in-left 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
