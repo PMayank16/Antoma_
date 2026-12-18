@@ -25,8 +25,11 @@ export function Footer() {
               rel="noopener noreferrer"
               className="mt-2 inline-block text-xs font-semibold text-emerald-800 hover:underline"
             >
-              WhatsApp Booking Desk: {BRAND_CONFIG.whatsapp.display}
+              WhatsApp Order Desk: {BRAND_CONFIG.whatsapp.display}
             </a>
+            <p className="mt-1 text-[11px] text-muted">
+              Support Hours: {BRAND_CONFIG.whatsapp.hours} • India Shipping
+            </p>
           </div>
 
           {/* Shop Links */}
@@ -77,6 +80,11 @@ export function Footer() {
               <li>
                 <a href="#brand-meaning" className="hover:text-gold-dark">
                   Brand Meaning
+                </a>
+              </li>
+              <li>
+                <a href="#store-policies" className="hover:text-gold-dark">
+                  Shipping, Sizing &amp; Exchange
                 </a>
               </li>
               <li>

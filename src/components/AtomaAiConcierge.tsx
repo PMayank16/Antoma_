@@ -218,7 +218,7 @@ export function AtomaAiConcierge() {
                   <Bot className="h-4 w-4 text-gold-light" />
                 </p>
                 <p className="mt-1 text-[10px] tracking-wider text-gold-light uppercase">
-                  Instant Answers • Zero Wait • Curated by Pooja Pathak
+                  Personal Care &amp; Styling • Maison {BRAND_CONFIG.founder.name}
                 </p>
               </div>
             </div>

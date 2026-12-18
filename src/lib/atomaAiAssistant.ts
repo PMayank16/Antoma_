@@ -5,11 +5,7 @@ import type { CartItem } from "@/types/jewelry";
 
 export interface AiAction {
   label: string;
-  type:
-    | "scroll"
-    | "open_bag"
-    | "apply_promo"
-    | "whatsapp";
+  type: "scroll" | "open_bag" | "apply_promo" | "whatsapp";
   target?: string;
 }
 
@@ -25,15 +21,15 @@ export const AI_QUICK_PROMPTS = [
   "Show all pieces & prices in ₹",
   "Tell me about Founder Pooja Pathak",
   "Is it waterproof & anti-tarnish?",
-  "How to write a separate product review?",
+  "Shipping, exchange & sizing details",
 ] as const;
 
 export function getWelcomeMessage(): AiResponse {
   return {
     text:
       `Namaste & Welcome to ${BRAND_CONFIG.name}${BRAND_CONFIG.trademark}!\n\n` +
-      `I am your offline **Atoma AI Concierge** (curated by Founder **${BRAND_CONFIG.founder.name}**). ` +
-      `Ask me anything in English or Hinglish — I'll clearly explain what is where on this website, our anti-tarnish craft, promo code **${BRAND_CONFIG.promo.code} (10% OFF)**, and how to book any piece directly on WhatsApp (**${BRAND_CONFIG.whatsapp.raw}**)!`,
+      `I am your personal **Atoma™ Care & Styling Assistant** (representing Founder **${BRAND_CONFIG.founder.name}**). ` +
+      `Ask me anything in English or Hinglish — where to find any piece, sizing & anti-tarnish details, how promo code **${BRAND_CONFIG.promo.code} (10% OFF)** works, or how to book your order directly on WhatsApp (**${BRAND_CONFIG.whatsapp.raw}**)!`,
     actions: [
       { label: "Explore Collection", type: "scroll", target: "#collections" },
       { label: "Apply ATOMA1166 (10% OFF)", type: "apply_promo" },
@@ -53,9 +49,8 @@ export function generateStaticAiReply(
 ): AiResponse {
   const q = rawQuery.trim().toLowerCase();
 
-  // 1. Booking / Order / Cart / WhatsApp flow ("kaise book hoga", "order", "whatsapp")
   if (
-    /book|order|buy|checkout|whatsapp|kaise|kare|cart|bag|lena|purchase|khareed/.test(
+    /book|order|buy|checkout|whatsapp|kaise|kare|cart|bag|lena|purchase|khareed|payment|upi|cod/.test(
       q
     )
   ) {
@@ -74,9 +69,9 @@ export function generateStaticAiReply(
       text:
         `**How Booking Works at Atoma™ (4 Easy Steps):**\n\n` +
         `1. **Choose Pieces:** Browse **Shop** (#collections) or **Curated Looks** (#style-attractions), or click **Search** at the top.\n` +
-        `2. **Add to Bag:** Click **Add to Bag** on any piece (or tap **WhatsApp Book** directly inside a piece's Quick View).\n` +
+        `2. **Add to Bag:** Click **Add to Bag** on any piece (or tap **WhatsApp Book** inside a piece's Quick View).\n` +
         `3. **Apply 10% OFF Code:** In your Bag, tap **${BRAND_CONFIG.promo.code}** to unlock **10% OFF** (plus Free Shipping over ₹999).\n` +
-        `4. **Direct WhatsApp Booking:** Tap **Book on WhatsApp (${BRAND_CONFIG.whatsapp.raw})** — your itemized order, ₹ total, and gift note are pre-filled automatically to **${BRAND_CONFIG.whatsapp.display}** for instant confirmation!` +
+        `4. **Confirm on WhatsApp:** Tap **Book on WhatsApp (${BRAND_CONFIG.whatsapp.raw})** — our order desk (**${BRAND_CONFIG.whatsapp.display}**) confirms stock, UPI / COD payment options, and dispatch within 24–48 hours.` +
         bagSummary,
       actions: [
         { label: "Open Bag & Book", type: "open_bag" },
@@ -86,15 +81,13 @@ export function generateStaticAiReply(
     };
   }
 
-  // 2. Promo code / Discount ("promo", "discount", "10%", "ATOMA1166", "offer")
   if (/promo|code|discount|offer|1166|10%|sasta|off|coupon/.test(q)) {
     return {
       text:
         `**Atoma™ Celebration Offer — Code \`${BRAND_CONFIG.promo.code}\`:**\n\n` +
         `• Use promo code **${BRAND_CONFIG.promo.code}** to get **10% OFF** across all necklaces, hoops, rings, and bracelets.\n` +
-        `• Curated sets (like the **Atelier Silk Signature Suite** & **Aurelia Ring Trio**) already include bundle savings — stacking **${BRAND_CONFIG.promo.code}** gives you even more value!\n` +
-        `• **Free Insured Shipping** unlocks automatically on orders over **₹999**.\n\n` +
-        `You can click the top notification bar or tap **Apply ${BRAND_CONFIG.promo.code}** below to activate it in your Bag right now.`,
+        `• Curated sets (like the **Atelier Silk Signature Suite** & **Aurelia Ring Trio**) already include set pricing — stacking **${BRAND_CONFIG.promo.code}** saves you even more!\n` +
+        `• **Free Insured Shipping** applies automatically on orders over **₹999**.`,
       actions: [
         { label: "Apply ATOMA1166 Now", type: "apply_promo" },
         { label: "Open Shopping Bag", type: "open_bag" },
@@ -102,18 +95,17 @@ export function generateStaticAiReply(
     };
   }
 
-  // 3. Website Map / Navigation ("where", "kaha", "guide", "website", "kya hai", "sections")
   if (/where|kaha|guide|map|website|section|navigate|find|sab|explain/.test(q)) {
     return {
       text:
         `**Complete Guide — What Is Where on Atoma™:**\n\n` +
-        `• **Top Notification Bar:** One-click copy & apply for **${BRAND_CONFIG.promo.code} (10% OFF)**.\n` +
-        `• **Search Button (Top Right):** Branded **A** search panel with quick chips (*Under ₹999*, *Hoops*, *Necklaces*, *Gift*).\n` +
+        `• **Top Offer Bar:** One-click copy & apply for **${BRAND_CONFIG.promo.code} (10% OFF)**.\n` +
+        `• **Search Panel (Top Right):** Search by piece, category, or *Under ₹999*.\n` +
         `• **Curated Looks:** Pick an occasion (*Everyday Glow*, *Workday Chic*, *Festive & Soirée*, *Luxury Gifting*) and add the complete styled set in 1 click.\n` +
-        `• **Shop Collection:** Filter by **Necklaces, Earrings, Rings, Bracelets** with quick view & wishlist.\n` +
-        `• **365-Day Shine Lab:** Interactive comparison showing why Atoma 18k PVD beats ordinary plated brass.\n` +
-        `• **Brand Story & Founder:** Read *"What is Atoma?"*, **Brand Meaning**, and meet Founder **${BRAND_CONFIG.founder.name}**.\n` +
-        `• **Ratings & Reviews:** View & write reviews separately for every single piece!`,
+        `• **Shop Collection:** Filter **Necklaces, Earrings, Rings, Bracelets** with quick view & wishlist.\n` +
+        `• **365-Day Shine Lab & Policies:** Waterproof craft comparison, sizing, shipping & 7-day exchange details.\n` +
+        `• **Founder & Brand Story:** Meet **${BRAND_CONFIG.founder.name}** and read *"What is Atoma?"*.\n` +
+        `• **Verified Reviews:** Read & submit reviews separately for each individual piece.`,
       actions: [
         { label: "Curated Looks", type: "scroll", target: "#style-attractions" },
         { label: "Shop All Pieces", type: "scroll", target: "#collections" },
@@ -122,7 +114,6 @@ export function generateStaticAiReply(
     };
   }
 
-  // 4. Founder / Owner / Pooja Pathak / Brand Meaning
   if (/pooja|pathak|founder|owner|who|kisne|meaning|story|about|atoma/.test(q)) {
     return {
       text:
@@ -141,21 +132,21 @@ export function generateStaticAiReply(
     };
   }
 
-  // 5. Products / Categories / Prices in INR
   if (
     /price|rate|kitne|rupee|₹|necklace|earring|hoop|ring|bracelet|suite|set|under|product|item|collection/.test(
       q
     )
   ) {
     const productLines = INITIAL_PRODUCTS.map(
-      (p) => `• **${p.name}** (${p.category}) — **${formatINR(p.price)}** (${p.rating.toFixed(1)}★)`
+      (p) =>
+        `• **${p.name}** (${p.category}) — **${formatINR(p.price)}**`
     ).join("\n");
 
     return {
       text:
         `**Atoma™ Collection & Prices (in ₹):**\n\n` +
         `${productLines}\n\n` +
-        `💡 Use code **${BRAND_CONFIG.promo.code}** for an extra **10% OFF** on any piece above!`,
+        `Use code **${BRAND_CONFIG.promo.code}** for an extra **10% OFF** on any piece above!`,
       actions: [
         { label: "Browse Shop Grid", type: "scroll", target: "#collections" },
         { label: "Apply ATOMA1166", type: "apply_promo" },
@@ -163,51 +154,48 @@ export function generateStaticAiReply(
     };
   }
 
-  // 6. Anti-tarnish / Waterproof / Care / Quality / Warranty
   if (/tarnish|water|shower|sweat|kala|skin|allergy|weight|light|warranty|material|gold|care/.test(q)) {
     return {
       text:
         `**Anti-Tarnish Craft & 2-Year Shine Guarantee:**\n\n` +
-        `• **Material:** 316L Surgical Stainless Steel vacuum-bonded with **18k PVD Champagne Gold** (10x thicker than ordinary flash plating) & hypoallergenic titanium posts.\n` +
+        `• **Material:** 316L Surgical Stainless Steel vacuum-bonded with **18k PVD Champagne Gold** & hypoallergenic titanium posts.\n` +
         `• **Waterproof & Sweat-Proof:** Safe for daily showers, humid weather, travel, and workouts.\n` +
         `• **Skin-Friendly:** 100% nickel-free — zero green marks or ear irritation.\n` +
         `• **Featherlight Comfort:** Pieces weigh just **2.1g – 7.1g** for effortless morning-to-night wear.`,
       actions: [
-        { label: "Compare in Shine Lab", type: "scroll", target: "#pillars" },
+        { label: "View Policies & Care", type: "scroll", target: "#store-policies" },
         { label: "Shop Anti-Tarnish", type: "scroll", target: "#collections" },
       ],
     };
   }
 
-  // 7. Reviews & Ratings ("review", "rating", "star", "write", "comment")
   if (/review|rating|star|feedback|comment|write/.test(q)) {
     return {
       text:
         `**How Separate Product Reviews Work:**\n\n` +
-        `• **On Any Product Card:** Click the star badge (e.g. **4.9 ★**) to open that exact piece's **Piece Reviews** tab and read or write a review just for that item.\n` +
-        `• **In the Reviews Hub (#community-love):** Use the **"Filter Reviews by Separate Product"** dropdown to view reviews for one piece at a time, check multi-dimensional ratings (*Shine, Comfort, Styling, Gift Box*), or click **Write a Review** for any specific piece.`,
+        `• **On Any Product Card:** Click the star badge to open that exact piece's **Piece Reviews** tab and read or write a review just for that item.\n` +
+        `• **In the Reviews Section (#community-love):** Use the **"Filter Reviews by Separate Product"** dropdown to view reviews for one piece at a time or write a verified piece review.`,
       actions: [
-        { label: "Go to Reviews Hub", type: "scroll", target: "#community-love" },
+        { label: "Go to Reviews", type: "scroll", target: "#community-love" },
       ],
     };
   }
 
-  // 8. Shipping / Gifting / Packaging
-  if (/ship|deliver|gift|box|pack|free|time/.test(q)) {
+  if (/ship|deliver|gift|box|pack|free|time|return|exchange|size|length/.test(q)) {
     return {
       text:
-        `**Shipping & Signature Keepsake Gifting:**\n\n` +
-        `• **Free Shipping:** Complimentary insured shipping on all orders above **₹999**.\n` +
-        `• **Gift-Ready Unboxing:** Every order arrives in Atoma's blush-ivory keepsake box + satin pouch.\n` +
-        `• **Personal Gift Note:** Add a complimentary message inside your Bag before clicking **Book on WhatsApp (${BRAND_CONFIG.whatsapp.raw})**!`,
+        `**Shipping, Sizing & 7-Day Exchange Policy:**\n\n` +
+        `• **Dispatch & Delivery:** Ships within **24–48 hours** across India; typically delivered in **3–5 business days**.\n` +
+        `• **Free Shipping:** Complimentary insured shipping on orders above **₹999**.\n` +
+        `• **Sizing:** Necklaces include a **2-inch extender** (16"–18"); bracelets fit **6"–7.5"** wrists; rings come in comfortable US 6–8 / adjustable silhouettes.\n` +
+        `• **7-Day Exchange:** Hassle-free exchange for unused pieces with original keepsake box via **${BRAND_CONFIG.whatsapp.display}**.`,
       actions: [
-        { label: "Open Bag & Gift Note", type: "open_bag" },
-        { label: "Explore Gift Sets", type: "scroll", target: "#style-attractions" },
+        { label: "View Full Policies", type: "scroll", target: "#store-policies" },
+        { label: "Chat on WhatsApp", type: "whatsapp" },
       ],
     };
   }
 
-  // Fallback smart response covering everything concisely
   return {
     text:
       `I can help with anything on **${BRAND_CONFIG.name}${BRAND_CONFIG.trademark}**! Here's a quick overview:\n\n` +
@@ -215,7 +203,7 @@ export function generateStaticAiReply(
       `• **10% OFF Promo:** Apply **${BRAND_CONFIG.promo.code}** in your Bag or top bar.\n` +
       `• **How to Book:** Add pieces to your Bag and click **Book on WhatsApp (${BRAND_CONFIG.whatsapp.raw})**.\n` +
       `• **Founder:** Curated by **${BRAND_CONFIG.founder.name}** (#founder).\n\n` +
-      `Tap a topic below or ask me about any piece, price, or booking step!`,
+      `Tap a topic below or ask me about any piece, sizing, or booking step!`,
     actions: [
       { label: "How to Book?", type: "open_bag" },
       { label: "Apply ATOMA1166", type: "apply_promo" },

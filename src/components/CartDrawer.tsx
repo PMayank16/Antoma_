@@ -397,8 +397,7 @@ export function CartDrawer() {
               </span>
             </div>
             <p className="mt-1 text-[11px] text-muted">
-              Includes Atoma satin pouch &amp; keepsake box. WhatsApp:{" "}
-              {BRAND_CONFIG.whatsapp.raw}
+              UPI, Card &amp; COD confirmed via WhatsApp ({BRAND_CONFIG.whatsapp.raw}) • Dispatched in 24–48 hrs.
             </p>
 
             <div className="mt-4 flex flex-col gap-2">

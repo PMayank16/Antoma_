@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { CheckCircle2, Heart } from "lucide-react";
+import { CheckCircle2, Heart, MessageCircle } from "lucide-react";
 import { BRAND_CONFIG } from "@/config/brand";
+import { buildWhatsAppBookingUrl } from "@/lib/whatsapp";
 import { SparkleIcon } from "./AtomaLogo";
 
 export function FollowSection() {
@@ -12,7 +13,6 @@ export function FollowSection() {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!email.trim()) return;
-    // Ready to persist subscriber email to Firebase Firestore when connected
     setSubmitted(true);
     setEmail("");
   };
@@ -34,15 +34,17 @@ export function FollowSection() {
           </p>
 
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
-            Join the Atoma Collector Circle for early access to new anti-tarnish
-            drops, styling lookbooks, and private seasonal releases.
+            Get private early access to new anti-tarnish collections curated by{" "}
+            <strong className="text-ink">{BRAND_CONFIG.founder.name}</strong>,
+            restock alerts, and VIP festive codes on WhatsApp or email.
           </p>
 
           {submitted ? (
             <div className="mt-7 inline-flex items-center gap-2 rounded-full border border-gold/50 bg-cream px-6 py-3 text-sm font-medium text-ink">
               <CheckCircle2 className="h-4 w-4 text-gold-dark" />
               <span>
-                You&apos;re on the Atoma guest list — shine bright!
+                You&apos;re on the Atoma VIP list — watch your inbox for new
+                collections!
               </span>
             </div>
           ) : (
@@ -63,10 +65,26 @@ export function FollowSection() {
                 type="submit"
                 className="rounded-full bg-ink px-7 py-3 text-sm font-medium text-cream transition hover:bg-taupe"
               >
-                Join Circle
+                Join VIP List
               </button>
             </form>
           )}
+
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <a
+              href={buildWhatsAppBookingUrl(
+                `Hello Atoma! Please add me to VIP New Collection Updates on WhatsApp. (Code: ${BRAND_CONFIG.promo.code})`
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-emerald-700/25 bg-emerald-700 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-emerald-800"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              <span>
+                Get VIP Drop Alerts on WhatsApp ({BRAND_CONFIG.whatsapp.raw})
+              </span>
+            </a>
+          </div>
         </div>
       </div>
     </section>

@@ -10,6 +10,7 @@ import { Navbar } from "@/components/Navbar";
 import { PillarsBar } from "@/components/PillarsBar";
 import { PublicAttractionsSection } from "@/components/PublicAttractionsSection";
 import { ShineLabSection } from "@/components/ShineLabSection";
+import { StorePoliciesSection } from "@/components/StorePoliciesSection";
 import { catalogRepository } from "@/lib/repositories/catalog";
 
 export default async function HomePage() {
@@ -28,6 +29,7 @@ export default async function HomePage() {
         <BrandStorySection />
         <FounderSection />
         <CollectorLoveSection products={products} />
+        <StorePoliciesSection />
         <FollowSection />
       </main>
       <Footer />

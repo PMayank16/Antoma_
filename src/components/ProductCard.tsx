@@ -16,11 +16,13 @@ export function ProductCard({ product }: { product: Product }) {
   } = useStore();
 
   const saved = isWishlisted(product.id);
-  const productReviewCount =
-    product.reviewCount +
-    reviews.filter(
-      (r) => r.productId === product.id && r.id.startsWith("rev-user-")
-    ).length;
+  const productReviews = reviews.filter((r) => r.productId === product.id);
+  const productReviewCount = productReviews.length;
+  const productRating =
+    productReviewCount > 0
+      ? productReviews.reduce((sum, r) => sum + r.rating, 0) /
+        productReviewCount
+      : product.rating;
 
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-3xl border border-hairline bg-cream transition-all duration-300 hover:-translate-y-1 hover:border-gold/60 card-silk-shadow">
@@ -85,7 +87,7 @@ export function ProductCard({ product }: { product: Product }) {
             className="inline-flex items-center gap-1 text-xs font-semibold text-ink hover:text-gold-dark"
           >
             <Star className="h-3.5 w-3.5 fill-gold text-gold-dark" />
-            <span>{product.rating.toFixed(1)}</span>
+            <span>{productRating.toFixed(1)}</span>
             <span className="font-normal text-muted">
               ({productReviewCount})
             </span>

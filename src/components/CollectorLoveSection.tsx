@@ -124,6 +124,40 @@ export function CollectorLoveSection({ products }: { products: Product[] }) {
 
   const { ratingSummary } = BRAND_CONFIG;
 
+  const liveStats = useMemo(() => {
+    const total = reviews.length || 1;
+    const avgScore =
+      reviews.reduce((sum, r) => sum + r.rating, 0) / total;
+    const fourPlusCount = reviews.filter((r) => r.rating >= 4).length;
+    const recommendPct = Math.round((fourPlusCount / total) * 100);
+
+    const distribution = [5, 4, 3, 2, 1].map((stars) => {
+      const count = reviews.filter(
+        (r) => Math.round(r.rating) === stars
+      ).length;
+      const percent = Math.round((count / total) * 100);
+      return { stars, count, percent };
+    });
+
+    const attrAvg = (key: "shine" | "comfort" | "styling" | "packaging") =>
+      reviews.reduce((sum, r) => sum + r.attributes[key], 0) / total;
+
+    const subRatings = ratingSummary.subRatings.map((item) => ({
+      ...item,
+      score: attrAvg(
+        item.id as "shine" | "comfort" | "styling" | "packaging"
+      ),
+    }));
+
+    return {
+      overallScore: avgScore,
+      totalReviews: reviews.length,
+      recommendPercent: recommendPct,
+      distribution,
+      subRatings,
+    };
+  }, [reviews, ratingSummary.subRatings]);
+
   const filteredReviews = useMemo(() => {
     const filtered = reviews.filter((review) => {
       if (
@@ -250,25 +284,25 @@ export function CollectorLoveSection({ products }: { products: Product[] }) {
                   </p>
                   <div className="mt-1 flex items-baseline gap-2">
                     <span className="font-serif text-5xl font-semibold text-ink">
-                      {ratingSummary.overallScore.toFixed(1)}
+                      {liveStats.overallScore.toFixed(1)}
                     </span>
                     <span className="text-sm text-muted">/ 5.0</span>
                   </div>
                   <div className="mt-2">
-                    <StarRow rating={5} size="md" />
+                    <StarRow rating={liveStats.overallScore} size="md" />
                   </div>
                   <p className="mt-2 text-xs text-muted">
                     Based on{" "}
                     <strong className="text-ink">
-                      {ratingSummary.totalReviews.toLocaleString()}+
+                      {liveStats.totalReviews}
                     </strong>{" "}
-                    verified wearers
+                    verified customer reviews
                   </p>
                 </div>
 
                 <div className="rounded-2xl border border-blush-border bg-blush/65 px-3.5 py-2.5 text-center">
                   <p className="font-serif text-2xl font-semibold text-ink">
-                    {ratingSummary.recommendPercent}%
+                    {liveStats.recommendPercent}%
                   </p>
                   <p className="text-[10px] font-semibold tracking-wider text-taupe uppercase">
                     Would Gift Again
@@ -291,7 +325,7 @@ export function CollectorLoveSection({ products }: { products: Product[] }) {
                   )}
                 </div>
 
-                {ratingSummary.distribution.map((row) => {
+                {liveStats.distribution.map((row) => {
                   const isActive = selectedStarFilter === row.stars;
                   return (
                     <button
@@ -337,7 +371,7 @@ export function CollectorLoveSection({ products }: { products: Product[] }) {
               </div>
 
               <div className="mt-5 space-y-4">
-                {ratingSummary.subRatings.map((metric) => (
+                {liveStats.subRatings.map((metric) => (
                   <div key={metric.id}>
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="font-semibold text-ink">
@@ -472,9 +506,8 @@ export function CollectorLoveSection({ products }: { products: Product[] }) {
             {submitSuccess && (
               <div className="mt-4 flex items-center justify-between rounded-2xl border border-gold/50 bg-blush/50 px-4 py-3 text-xs font-medium text-ink">
                 <span>
-                  Thank you! Your review for{" "}
-                  <strong>{submitSuccess}</strong> is now shown below (ready to
-                  sync to Firebase).
+                  Thank you! Your verified review for{" "}
+                  <strong>{submitSuccess}</strong> has been published below.
                 </span>
                 <button
                   type="button"

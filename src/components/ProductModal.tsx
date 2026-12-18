@@ -52,6 +52,12 @@ export function ProductModal() {
 
   if (!quickViewProduct) return null;
 
+  const productRating =
+    productReviews.length > 0
+      ? productReviews.reduce((sum, r) => sum + r.rating, 0) /
+        productReviews.length
+      : quickViewProduct.rating;
+
   const saved = isWishlisted(quickViewProduct.id);
 
   const handleClose = () => {
@@ -134,9 +140,10 @@ export function ProductModal() {
 
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-ink">
               <Star className="h-3.5 w-3.5 fill-gold text-gold-dark" />
-              {quickViewProduct.rating.toFixed(1)}
+              {productRating.toFixed(1)}
               <span className="font-normal text-muted">
-                ({quickViewProduct.reviewCount} ratings)
+                ({productReviews.length}{" "}
+                {productReviews.length === 1 ? "review" : "reviews"})
               </span>
             </span>
           </div>

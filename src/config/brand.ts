@@ -164,42 +164,28 @@ export const BRAND_CONFIG = {
     },
   ] satisfies OccasionLook[],
   ratingSummary: {
-    overallScore: 4.9,
-    totalReviews: 1358,
-    recommendPercent: 98,
-    distribution: [
-      { stars: 5, percent: 91, count: 1236 },
-      { stars: 4, percent: 7, count: 95 },
-      { stars: 3, percent: 2, count: 27 },
-      { stars: 2, percent: 0, count: 0 },
-      { stars: 1, percent: 0, count: 0 },
-    ],
     subRatings: [
       {
         id: "shine",
         label: "Anti-Tarnish & Waterproof Shine",
-        score: 4.9,
         note: "Holds warm champagne luster after showers & travel",
       },
       {
         id: "comfort",
         label: "Lightweight & Skin Comfort",
-        score: 5.0,
         note: "Zero-pull wear & hypoallergenic for sensitive ears",
       },
       {
         id: "styling",
         label: "Design & Layering Versatility",
-        score: 4.9,
         note: "Pairs effortlessly from office silk to festive wear",
       },
       {
         id: "packaging",
         label: "Keepsake Gift Presentation",
-        score: 4.8,
         note: "Signature blush-ivory box & satin travel pouch",
       },
-    ] satisfies RatingMetricSummary[],
+    ],
   },
   collectorReviews: [
     {
@@ -366,14 +352,10 @@ export const BRAND_CONFIG = {
     "Blush-Ivory Keepsake Packaging",
     "2-Year Anti-Tarnish Guarantee",
   ],
-  socials: {
-    instagram: "https://instagram.com",
-    pinterest: "https://pinterest.com",
-    tiktok: "https://tiktok.com",
-  },
   whatsapp: {
     number: "917607890127",
     display: "+91 7607890127",
     raw: "7607890127",
+    hours: "Mon–Sat, 10:00 AM – 7:00 PM IST",
   },
 } as const;
